@@ -1,0 +1,36 @@
+
+
+<h2>Upgrade to Premium</h2>
+<button id="buyBtn">Buy Premium Membership</button>
+
+<!--  Load Cashfree SDK v3 -->
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+
+<script>
+  document.getElementById('buyBtn').addEventListener('click', async () => {
+    try {
+      const res = await fetch('/payment/pay', { method: 'POST' });
+      const data = await res.json();
+
+      if (data.error) {
+        alert("Payment error: " + JSON.stringify(data.error, null, 2));
+        return;
+      }
+
+      //  v3 usage: instantiate first
+      const cashfree = new Cashfree({ mode: "sandbox" });
+
+      cashfree.checkout({
+        paymentSessionId: data.paymentSessionId
+      }).then((result) => {
+        console.log("Checkout result:", result);
+      }).catch((err) => {
+        console.error("Checkout error:", err);
+      });
+
+    } catch (err) {
+      alert("Payment failed: " + err.message);
+      console.error("Payment failed:", err);
+    }
+  });
+</script>
